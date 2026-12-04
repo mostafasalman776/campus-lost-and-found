@@ -99,6 +99,7 @@ npm run preview  # preview the production bundle
 8. `supabase/migrations/0008_tighten_date_found.sql`
 9. `supabase/migrations/0009_harden_open_conversation.sql`
 10. `supabase/migrations/0010_soft_delete_and_dates.sql`
+11. `supabase/migrations/0011_security_writes_and_listing.sql`
 
 **Option B — Supabase CLI:**
 
