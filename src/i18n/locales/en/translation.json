@@ -1,0 +1,285 @@
+{
+  "common": {
+    "appName": "Campus Lost & Found",
+    "tagline": "Helping students reconnect with their lost belongings",
+    "home": "Home",
+    "chat": "Chat",
+    "settings": "Settings",
+    "search": "Search",
+    "cancel": "Cancel",
+    "save": "Save changes",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "back": "Back",
+    "send": "Send",
+    "all": "All",
+    "yes": "Yes",
+    "no": "No",
+    "categories": {
+      "Electronics": "Electronics",
+      "Wallets & Money": "Wallets & Money",
+      "Keys": "Keys",
+      "Bags & Backpacks": "Bags & Backpacks",
+      "Books & Notebooks": "Books & Notebooks",
+      "Clothing": "Clothing",
+      "Accessories": "Accessories",
+      "Other": "Other"
+    },
+    "status": {
+      "Active": "Active",
+      "Returned": "Returned"
+    }
+  },
+  "nav": {
+    "primary": "Primary navigation",
+    "home": "Home",
+    "chat": "Chat",
+    "settings": "Settings"
+  },
+  "auth": {
+    "welcome": "Welcome to Campus Lost & Found",
+    "welcomeSubtitle": "Sign in to report found items or look for something you have lost.",
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to your campus account.",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Create one",
+      "forgotLink": "Forgot password?"
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Join your campus community in a few seconds.",
+      "fullName": "Full name",
+      "email": "Email address",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Sign in",
+      "note": "Using your university email is recommended, but any valid email address is welcome.",
+      "checkEmail": "Check your inbox",
+      "checkEmailBody": "We sent a verification link to {{email}}. Open it to activate your account, then sign in."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "Enter your email and we'll send you a reset link.",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "sent": "Reset link sent",
+      "sentBody": "Check {{email}} for instructions to reset your password.",
+      "backToLogin": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "subtitle": "Use at least 8 characters for your new password.",
+      "password": "New password",
+      "confirmPassword": "Confirm new password",
+      "submit": "Update password",
+      "submitting": "Updating…",
+      "invalidLink": "This reset link is invalid or has expired.",
+      "done": "Your password has been updated. You can now sign in."
+    },
+    "callback": {
+      "title": "Verifying your account",
+      "subtitle": "Please wait while we finish signing you in.",
+      "failed": "We couldn't verify this link. Please try signing in again."
+    },
+    "errors": {
+      "invalidCredentials": "Incorrect email or password.",
+      "emailNotConfirmed": "Please verify your email address before signing in.",
+      "emailExists": "An account with this email already exists.",
+      "invalidEmail": "Please enter a valid email address.",
+      "weakPassword": "Your password is too weak. Use at least 8 characters.",
+      "samePassword": "Your new password must be different from the old one."
+    }
+  },
+  "home": {
+    "welcome": "Welcome back, {{name}}!",
+    "subtitle": "Helping students reconnect with their lost belongings.",
+    "reportItem": "Report a Found Item",
+    "searchPlaceholder": "Search items by title or description…",
+    "category": "Category",
+    "location": "Location",
+    "allCategories": "All categories",
+    "allLocations": "All locations",
+    "sort": "Sort",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "allPosts": "All items",
+    "myPosts": "My items",
+    "results_one": "{{count}} item found",
+    "results_other": "{{count}} items found",
+    "loadingMore": "Loading more…",
+    "foundBy": "Found by",
+    "foundOn": "Found on",
+    "posted": "Reported {{date}}",
+    "contact": "Contact",
+    "contactSelf": "This is your item",
+    "returnedBadge": "Returned",
+    "empty": {
+      "title": "No found items yet",
+      "body": "Be the first to report an item you found on campus."
+    },
+    "noResults": {
+      "title": "No matching items",
+      "body": "Try a different search term or clear the filters."
+    },
+    "clearFilters": "Clear filters"
+  },
+  "itemForm": {
+    "createTitle": "Report a found item",
+    "editTitle": "Edit found item",
+    "subtitle": "Share enough detail so the owner can recognise their belongings.",
+    "title": "Item title",
+    "titlePlaceholder": "e.g. Black wireless headphones",
+    "category": "Category",
+    "categoryPlaceholder": "Select a category",
+    "description": "Description",
+    "descriptionPlaceholder": "Describe the item, its colour, brand and condition…",
+    "additionalDetails": "Additional details",
+    "additionalPlaceholder": "Anything else the owner should know (optional)",
+    "image": "Item image",
+    "imageHint": "JPG, PNG or WebP · up to 5 MB",
+    "chooseImage": "Choose an image",
+    "changeImage": "Change image",
+    "preview": "Image preview",
+    "uploading": "Uploading image… {{progress}}%",
+    "location": "Where did you find it?",
+    "locationPlaceholder": "e.g. Library, 2nd floor",
+    "dateFound": "Date found",
+    "submitCreate": "Publish item",
+    "submitSave": "Save changes",
+    "submitting": "Publishing…",
+    "deleteTitle": "Delete this item?",
+    "deleteBody": "This post will be removed from the feed. Messages already started will remain available.",
+    "deleteConfirm": "Delete item",
+    "returnTitle": "Mark as returned?",
+    "returnBody": "Confirm that this item has been reunited with its owner. It will no longer appear in the feed.",
+    "returnConfirm": "Mark as returned",
+    "imageErrors": {
+      "type": "Please choose a JPG, PNG or WebP image.",
+      "size": "The image must be smaller than 5 MB."
+    }
+  },
+  "chat": {
+    "title": "Messages",
+    "subtitle": "Private conversations about found items",
+    "listTitle": "Conversations",
+    "searchPlaceholder": "Search conversations…",
+    "noConversations": {
+      "title": "No conversations yet",
+      "body": "When you contact the finder of an item, your conversation will appear here."
+    },
+    "noResults": {
+      "title": "No matching conversations",
+      "body": "Try a different name or item title."
+    },
+    "selectConversation": "Select a conversation to start chatting",
+    "aboutItem": "About this item",
+    "viewItem": "View item",
+    "typePlaceholder": "Write a message…",
+    "send": "Send message",
+    "emptyMessages": {
+      "title": "No messages yet",
+      "body": "Say hello and describe what you lost."
+    },
+    "unread_one": "{{count}} unread",
+    "unread_other": "{{count}} unread",
+    "you": "You",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "backToList": "Back to conversations",
+    "itemUnavailable": "This item is no longer available",
+    "loading": "Loading conversation…"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account and preferences",
+    "account": {
+      "title": "Account",
+      "subtitle": "Your public profile and sign-in details",
+      "fullName": "Full name",
+      "email": "Email address",
+      "readOnly": "Your email address cannot be changed here.",
+      "avatar": "Profile picture",
+      "changeAvatar": "Change picture",
+      "newPassword": "New password",
+      "confirmNewPassword": "Confirm new password",
+      "changePassword": "Change password",
+      "passwordHint": "Use at least 8 characters. You will stay signed in."
+    },
+    "language": {
+      "title": "Language",
+      "subtitle": "Choose your preferred language",
+      "english": "English",
+      "arabic": "Arabic",
+      "englishNative": "English",
+      "arabicNative": "العربية"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "Choose what you want to hear about",
+      "newMessages": "New messages",
+      "newMessagesHint": "Notify me when someone sends me a message",
+      "general": "General updates",
+      "generalHint": "Notify me about app news and item updates"
+    },
+    "actions": {
+      "title": "Account actions",
+      "subtitle": "Sign out or permanently remove your account",
+      "logout": "Sign out",
+      "deleteAccount": "Delete account",
+      "deleteTitle": "Delete your account?",
+      "deleteBody": "This permanently removes your profile, posts, conversations, messages and uploaded images. This action cannot be undone.",
+      "deleteConfirm": "Delete my account",
+      "typeToConfirm": "Type DELETE to confirm"
+    }
+  },
+  "notifications": {
+    "loginSuccess": "Signed in successfully",
+    "registerSuccess": "Account created. Please check your email.",
+    "itemCreated": "Item published successfully",
+    "itemUpdated": "Item updated successfully",
+    "itemDeleted": "Item deleted",
+    "itemReturned": "Item marked as returned",
+    "messageSent": "Message sent",
+    "profileUpdated": "Profile updated",
+    "avatarUpdated": "Profile picture updated",
+    "passwordUpdated": "Password updated",
+    "languageUpdated": "Language preference saved",
+    "accountDeleted": "Your account has been deleted",
+    "logout": "Signed out",
+    "conversationReady": "Conversation is ready"
+  },
+  "errors": {
+    "unexpected": "Something went wrong. Please try again.",
+    "network": "You appear to be offline. Check your connection and try again.",
+    "forbidden": "You don't have permission to do that.",
+    "duplicate": "This already exists.",
+    "rateLimited": "Too many attempts. Please wait a moment and try again.",
+    "notConfigured": {
+      "title": "Supabase is not configured",
+      "body": "Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file, then restart the dev server. See README.md for full setup steps."
+    },
+    "validation": {
+      "required": "This field is required",
+      "email": "Enter a valid email address",
+      "minPassword": "Password must be at least 8 characters",
+      "passwordMatch": "Passwords do not match",
+      "minLength": "Must be at least {{count}} characters",
+      "maxLength": "Must be at most {{count}} characters",
+      "requiredImage": "Please choose an image",
+      "invalidDate": "Enter a valid date",
+      "futureDate": "Date cannot be in the future",
+      "invalidMessage": "Enter a message before sending"
+    }
+  }
+}

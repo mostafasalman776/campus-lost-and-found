@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brand: #c62828;
+  --color-brand-dark: #a61f1f;
+  --color-ink: #252525;
+  --color-muted: #777777;
+  --color-line: #eaeaea;
+  --color-canvas: #f8f8f8;
+  --color-success: #2e7d32;
+  --color-danger: #d32f2f;
+  --font-sans: 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --radius-card: 14px;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    min-height: 100%;
+    background: var(--color-canvas);
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #f6dada;
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .surface-card {
+    @apply rounded-[var(--radius-card)] border border-line bg-white shadow-[0_1px_2px_rgba(37,37,37,0.04)];
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .field-control {
+    @apply w-full rounded-[10px] border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 hover:border-[#d5d5d5] focus:border-brand focus:ring-2 focus:ring-brand/12;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-xs text-danger;
+  }
+}
+
+/* Directional icons flip in RTL without duplicating markup. */
+html[dir='rtl'] .flip-rtl {
+  transform: scaleX(-1);
+}
+
+/* Native scrollbars stay unobtrusive in both directions. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d8d8d8 transparent;
+}
