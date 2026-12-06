@@ -9,3 +9,5 @@ dist
 !.vscode/extensions.json
 
 .agents
+dist.new
+dist.old

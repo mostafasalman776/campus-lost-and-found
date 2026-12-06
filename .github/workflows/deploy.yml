@@ -1,0 +1,42 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    # Skipped until the repository variables are set (see DEPLOY.md).
+    if: vars.DEPLOY_PATH != '' && vars.DEPLOY_URL != ''
+    runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      SSH_USER: ${{ secrets.DEPLOY_USER }}
+      SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      APP_DIR: ${{ vars.DEPLOY_PATH }}
+      APP_URL: ${{ vars.DEPLOY_URL }}
+    steps:
+      - name: Deploy over SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/key
+          chmod 600 ~/.ssh/key
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/key "$SSH_USER@$HOST" "cd '$APP_DIR' && git fetch origin main && git merge --ff-only origin/main && bash scripts/deploy.sh"
+      - name: Health check
+        run: |
+          for path in / /login; do
+            curl --fail --silent --show-error --retry 5 --retry-delay 3 "${APP_URL%/}$path" | grep -q 'id="root"'
+          done
