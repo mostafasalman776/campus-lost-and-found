@@ -38,9 +38,11 @@ git clone <repository-url> /www/wwwroot/YOUR_DOMAIN
 cd /www/wwwroot/YOUR_DOMAIN
 cp .env.example .env
 nano .env
+# A user of its own: other sites on the server run as www and must not read .env.
+useradd --system --no-create-home --shell /usr/sbin/nologin campuslf
 mkdir -p /www/wwwdata/campus-lost-found/uploads
-chown -R www:www /www/wwwdata/campus-lost-found
-chown root:www .env && chmod 640 .env
+chown -R campuslf:campuslf /www/wwwdata/campus-lost-found
+chown root:campuslf .env && chmod 640 .env
 ```
 A private repository needs a read-only deploy key on the server.
 
@@ -71,7 +73,7 @@ Description=Campus Lost and Found API
 After=network.target postgresql.service
 
 [Service]
-User=www
+User=campuslf
 WorkingDirectory=/www/wwwroot/YOUR_DOMAIN
 ExecStart=/usr/bin/node server/index.ts
 Restart=on-failure
