@@ -11,6 +11,7 @@ We used Claude (Claude Code and claude.ai). AI wrote a large part of the code an
 | 7 Dec | Lost reports, verification question, claims, admin review, date filter, unit tests, Cucumber steps (PR #9) | Tests written first for the key rules, CI, browser walkthrough on phone and desktop sizes | The database migration had not been run on a real database at that point |
 | 7 Dec | Replacing Supabase with our own Node and PostgreSQL backend, integration tests, coverage gate (PR #10) | CI, tests on real PostgreSQL, walkthrough of registration, claim, chat and password reset | Known limits: rate limits are kept in memory, uploaded photos are public to anyone with the link, changing the password does not ask for the current one |
 | 7 Dec | Deployment scripts and server setup | Health check, login page, a test e-mail, registration on the live site | Coverage numbers measure the server and the web app logic, not the React screens |
+| 7 Dec | One small unit test and a study sheet for each member (SCRUM-17, 18, 21, 22) | All 8 tests, type check and lint passed before handing them out | The tests were drafted by AI. Each member uploads and must be able to explain their own |
 
 ## What we learned
 
