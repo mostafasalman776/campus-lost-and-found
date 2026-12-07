@@ -58,7 +58,7 @@ export default function ClaimsPage() {
             type="button"
             aria-pressed={tab === status}
             onClick={() => setTab(status)}
-            className={cn('h-10 flex-1 rounded-[8px] px-6 text-sm font-semibold transition-colors', tab === status ? 'bg-brand text-white' : 'text-muted hover:text-ink')}
+            className={cn('h-10 flex-1 whitespace-nowrap rounded-[8px] px-3 sm:px-6 text-sm font-semibold transition-colors', tab === status ? 'bg-brand text-white' : 'text-muted hover:text-ink')}
           >
             {t(status === 'Pending' ? 'claims.pending' : 'claims.approved', { count: claims.filter((claim) => claim.status === status).length })}
           </button>
@@ -77,7 +77,7 @@ export default function ClaimsPage() {
                 })}
               </p>
               <p className="mt-1 break-words text-xs text-muted">
-                {claim.item.verificationQuestion ? `${t('claims.question')}: ${claim.item.verificationQuestion}` : t('claims.noQuestion')}
+                {claim.item.verificationQuestion ? <>{t('claims.question')}: <bdi>{claim.item.verificationQuestion}</bdi></> : t('claims.noQuestion')}
               </p>
             </div>
             <div className="min-w-0">

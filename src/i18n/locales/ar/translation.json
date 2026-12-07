@@ -340,7 +340,7 @@
     "genericQuestion": "اذكر شيئًا لا يعرفه إلا صاحب الغرض.",
     "yourAnswer": "إجابتك",
     "send": "إرسال الطلب",
-    "claimedBy": "الطالب: {{name}} · {{date}}",
+    "claimedBy": "الطالب: ⁨{{name}}⁩ · ⁨{{date}}⁩",
     "question": "السؤال",
     "noQuestion": "لا يوجد سؤال لهذا الغرض.",
     "correctAnswer": "الإجابة الصحيحة",

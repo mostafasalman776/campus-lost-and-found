@@ -135,7 +135,7 @@ export default function HomePage() {
             type="button"
             aria-pressed={feed.filters.kind === kind}
             onClick={() => feed.updateFilter('kind', kind)}
-            className={cn('h-10 flex-1 rounded-[8px] px-6 text-sm font-semibold transition-colors', feed.filters.kind === kind ? 'bg-brand text-white' : 'text-muted hover:text-ink')}
+            className={cn('h-10 flex-1 whitespace-nowrap rounded-[8px] px-3 sm:px-6 text-sm font-semibold transition-colors', feed.filters.kind === kind ? 'bg-brand text-white' : 'text-muted hover:text-ink')}
           >
             {t(`home.tabs.${kind}`)}
           </button>
