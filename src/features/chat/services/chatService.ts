@@ -1,30 +1,27 @@
-import { supabase } from '@/lib/supabase/client'
-import { mapConversation, mapMessage } from '@/lib/supabase/mappers'
-import type { ConversationRow, ConversationSummaryRow, MessageRow } from '@/lib/supabase/types'
-import { AppError, toAppError } from '@/services/errors'
+import { api } from '@/lib/api/client'
+import { mapConversation, mapMessage } from '@/lib/api/mappers'
+import type { ConversationSummaryRow, MessageRow } from '@/lib/api/types'
 import type { Message } from '@/types/models'
 import type { ConversationSummary } from '../types/chat'
+
+/** Live updates by short polling, paused while the tab is hidden. */
+function poll(tick: () => void, ms: number) {
+  const timer = setInterval(() => {
+    if (!document.hidden) tick()
+  }, ms)
+  return () => clearInterval(timer)
+}
 
 export const chatService = {
   /** Only entry point for creating a conversation; enforced by open_conversation(). */
   async openConversation(foundItemId: string): Promise<string> {
-    const { data, error } = await supabase.rpc('open_conversation', { p_found_item_id: foundItemId })
-    if (error) throw toAppError(error)
-    if (!data) throw new AppError('errors.unexpected')
-    return data
+    return (await api<{ id: string }>('POST', '/api/conversations', { itemId: foundItemId })).id
   },
 
   async listSummaries(): Promise<ConversationSummary[]> {
-    const { data, error } = await supabase.rpc('get_conversation_summaries')
-    if (error) throw toAppError(error)
-    return (data ?? []).map((row: ConversationSummaryRow) => ({
-      ...mapConversation({
-        id: row.id,
-        found_item_id: row.found_item_id,
-        student_id: row.student_id,
-        finder_id: row.finder_id,
-        created_at: row.created_at,
-      } as ConversationRow),
+    const rows = await api<ConversationSummaryRow[]>('GET', '/api/conversations')
+    return rows.map((row) => ({
+      ...mapConversation(row),
       lastMessage: row.last_message_content
         ? {
             id: `${row.id}-${row.last_message_created_at}`,
@@ -38,70 +35,26 @@ export const chatService = {
   },
 
   async listMessages(conversationId: string): Promise<Message[]> {
-    const { data, error } = await supabase
-      .from('messages')
-      .select('*')
-      .eq('conversation_id', conversationId)
-      .order('created_at', { ascending: true })
-    if (error) throw toAppError(error)
-    return (data ?? []).map((row) => mapMessage(row as MessageRow))
+    return (await api<MessageRow[]>('GET', `/api/conversations/${conversationId}/messages`)).map(mapMessage)
   },
 
-  async sendMessage(conversationId: string, senderId: string, content: string): Promise<Message> {
-    const { data, error } = await supabase
-      .from('messages')
-      .insert({ conversation_id: conversationId, sender_id: senderId, content: content.trim() })
-      .select('*')
-      .single<MessageRow>()
-    if (error) throw toAppError(error)
-    return mapMessage(data)
+  async sendMessage(conversationId: string, content: string): Promise<Message> {
+    return mapMessage(await api<MessageRow>('POST', `/api/conversations/${conversationId}/messages`, { content: content.trim() }))
   },
 
   async markRead(conversationId: string) {
-    const { error } = await supabase.rpc('mark_conversation_read', { p_conversation_id: conversationId })
-    if (error) throw toAppError(error)
+    await api('POST', `/api/conversations/${conversationId}/read`)
   },
 
   async getUnreadCount(): Promise<number> {
-    const { data, error } = await supabase.rpc('get_unread_message_count')
-    if (error) throw toAppError(error)
-    return data ?? 0
+    return (await api<{ count: number }>('GET', '/api/unread')).count
   },
 
-  subscribeToMessages(
-    conversationId: string,
-    onInsert: (message: Message) => void,
-    onUpdate: (message: Message) => void,
-  ) {
-    // Unique topic per subscription: React StrictMode and multiple hook
-    // instances may subscribe concurrently, and supabase-js reuses channels
-    // with the same topic (which then rejects further .on() callbacks).
-    const channel = supabase
-      .channel(`conversation:${conversationId}:${crypto.randomUUID()}`)
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
-        (payload) => onInsert(mapMessage(payload.new as MessageRow)),
-      )
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
-        (payload) => onUpdate(mapMessage(payload.new as MessageRow)),
-      )
-      .subscribe()
-    return () => void supabase.removeChannel(channel)
+  subscribeToMessages(conversationId: string, onMessages: (messages: Message[]) => void) {
+    return poll(() => void chatService.listMessages(conversationId).then(onMessages).catch(() => undefined), 3000)
   },
 
   subscribeToActivity(onChange: () => void) {
-    const channel = supabase
-      .channel(`clf-chat-activity:${crypto.randomUUID()}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, onChange)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, onChange)
-      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, onChange)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'conversations' }, onChange)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'conversations' }, onChange)
-      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'conversations' }, onChange)
-      .subscribe()
-    return () => void supabase.removeChannel(channel)
+    return poll(onChange, 5000)
   },
 }

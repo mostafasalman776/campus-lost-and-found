@@ -3,7 +3,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist*', 'node_modules', 'docs', '.claude'] },
+  { ignores: ['dist*', 'node_modules', 'uploads', '.pgdata', 'docs', '.claude', 'coverage'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   {
@@ -16,5 +16,5 @@ export default tseslint.config(
     },
   },
   // The preview backend handles untyped rows on purpose.
-  { files: ['src/lib/supabase/demo.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
+  { files: ['src/lib/api/demo.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
 )

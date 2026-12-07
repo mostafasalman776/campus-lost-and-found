@@ -11,3 +11,9 @@ dist
 .agents
 dist.new
 dist.old
+coverage/
+
+# Local development data
+uploads/
+.pgdata/
+backups/

@@ -1,77 +1,41 @@
-import { supabase, STORAGE_BUCKETS } from '@/lib/supabase/client'
-import { mapProfile } from '@/lib/supabase/mappers'
-import type { ProfileRow, ProfileUpdate } from '@/lib/supabase/types'
-import { AppError, toAppError } from '@/services/errors'
+import { removeImage, uploadImage } from '@/features/found-items/services/storageService'
+import { api } from '@/lib/api/client'
+import { mapProfile } from '@/lib/api/mappers'
+import type { ProfileRow, ProfileUpdate } from '@/lib/api/types'
+import { AppError } from '@/services/errors'
 import type { Language, Profile } from '@/types/models'
-import { fileExtension, optimizeImage } from '@/utils/image'
+import { optimizeImage } from '@/utils/image'
 
 export const profileService = {
-  async getProfile(userId: string): Promise<Profile | null> {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle<ProfileRow>()
-    if (error) throw toAppError(error)
-    return data ? mapProfile(data) : null
+  async getProfile(): Promise<Profile | null> {
+    const row = await api<ProfileRow | null>('GET', '/api/profile')
+    return row ? mapProfile(row) : null
   },
 
-  async updateProfile(userId: string, patch: ProfileUpdate): Promise<Profile> {
-    const { data, error } = await supabase
-      .from('profiles')
-      .update(patch)
-      .eq('id', userId)
-      .select('*')
-      .single<ProfileRow>()
-    if (error) throw toAppError(error)
-    return mapProfile(data)
+  async updateProfile(patch: ProfileUpdate): Promise<Profile> {
+    return mapProfile(await api<ProfileRow>('PATCH', '/api/profile', patch))
   },
 
-  async updateLanguage(userId: string, language: Language) {
-    return profileService.updateProfile(userId, { preferred_language: language })
+  async updateLanguage(language: Language) {
+    return profileService.updateProfile({ preferred_language: language })
   },
 
-  async updateNotificationPreferences(userId: string, notifyMessages: boolean, notifyGeneral: boolean) {
-    return profileService.updateProfile(userId, {
-      notify_messages: notifyMessages,
-      notify_general: notifyGeneral,
-    })
+  async updateNotificationPreferences(notifyMessages: boolean, notifyGeneral: boolean) {
+    return profileService.updateProfile({ notify_messages: notifyMessages, notify_general: notifyGeneral })
   },
 
-  async uploadAvatar(userId: string, file: File): Promise<string> {
-    const optimized = await optimizeImage(file, 512)
-    const extension = fileExtension(optimized)
-    const path = `${userId}/avatar-${Date.now()}.${extension}`
-    const { error } = await supabase.storage.from(STORAGE_BUCKETS.avatars).upload(path, optimized, {
-      contentType: optimized.type,
-      upsert: false,
-    })
-    if (error) throw toAppError(error)
-    return supabase.storage.from(STORAGE_BUCKETS.avatars).getPublicUrl(path).data.publicUrl
+  async uploadAvatar(file: File): Promise<string> {
+    return uploadImage('avatars', await optimizeImage(file, 512))
   },
 
   async removeAvatar(url: string | null) {
-    if (!url) return
-    const path = url.split(`/${STORAGE_BUCKETS.avatars}/`)[1]
-    if (!path) return
-    await supabase.storage.from(STORAGE_BUCKETS.avatars).remove([path])
+    // A leftover file must not fail an avatar change that already succeeded.
+    await removeImage(url).catch(() => undefined)
   },
 
-  async deleteAccount(userId: string) {
-    // Storage objects cannot be deleted from SQL; Supabase blocks direct
-    // writes to storage.objects. Remove everything in the user's folder via
-    // the Storage API first, then let the RPC remove database rows + auth user.
-    for (const bucket of [STORAGE_BUCKETS.avatars, STORAGE_BUCKETS.foundItems]) {
-      const { data, error } = await supabase.storage.from(bucket).list(userId, { limit: 1000 })
-      if (error) throw toAppError(error)
-      const paths = (data ?? []).filter((object) => object.name).map((object) => `${userId}/${object.name}`)
-      if (!paths.length) continue
-      const { error: removeError } = await supabase.storage.from(bucket).remove(paths)
-      if (removeError) throw toAppError(removeError)
-    }
-
-    const { error } = await supabase.rpc('delete_my_account')
-    if (error) throw toAppError(error)
+  /** The server removes the database rows and the uploaded files. */
+  async deleteAccount() {
+    await api('DELETE', '/api/account')
     return true
   },
 

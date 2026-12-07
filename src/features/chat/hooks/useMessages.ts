@@ -33,16 +33,14 @@ export function useMessages(conversationId: string, userId: string) {
       }
     })()
 
-    const unsubscribe = chatService.subscribeToMessages(
-      conversationId,
-      (message) => {
-        setMessages((current) => (current.some((item) => item.id === message.id) ? current : [...current, message]))
-        if (message.senderId !== userId) void chatService.markRead(conversationId)
-      },
-      (message) => {
-        setMessages((current) => current.map((item) => (item.id === message.id ? message : item)))
-      },
-    )
+    const unsubscribe = chatService.subscribeToMessages(conversationId, (rows) => {
+      if (!active) return
+      // A message sent while this request was running is not in it yet.
+      setMessages((current) => [...rows, ...current.filter((item) => !rows.some((row) => row.id === item.id))])
+      if (rows.some((row) => row.senderId !== userId && !row.isRead)) {
+        void chatService.markRead(conversationId).catch(() => undefined)
+      }
+    })
 
     return () => {
       active = false
@@ -56,7 +54,7 @@ export function useMessages(conversationId: string, userId: string) {
       if (!trimmed) return false
       setSending(true)
       try {
-        const message = await chatService.sendMessage(conversationId, userId, trimmed)
+        const message = await chatService.sendMessage(conversationId, trimmed)
         setMessages((current) => (current.some((item) => item.id === message.id) ? current : [...current, message]))
         setError(null)
         return true
@@ -67,7 +65,7 @@ export function useMessages(conversationId: string, userId: string) {
         setSending(false)
       }
     },
-    [conversationId, userId],
+    [conversationId],
   )
 
   return { messages, loading, sending, error, send }

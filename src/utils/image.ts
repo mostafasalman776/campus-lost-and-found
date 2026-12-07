@@ -34,11 +34,3 @@ export async function optimizeImage(file: File, maxDimension = 1600): Promise<Fi
     return file
   }
 }
-
-export function fileExtension(file: File) {
-  const fromName = file.name.split('.').pop()?.toLowerCase()
-  if (fromName && ['jpg', 'jpeg', 'png', 'webp'].includes(fromName)) return fromName
-  if (file.type === 'image/png') return 'png'
-  if (file.type === 'image/webp') return 'webp'
-  return 'jpg'
-}

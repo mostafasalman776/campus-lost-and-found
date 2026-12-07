@@ -19,16 +19,13 @@ export function toAppError(error: unknown, fallback = 'errors.unexpected'): AppE
   return new AppError(fallback)
 }
 
-/** Maps Supabase Auth/PostgREST messages to stable translation keys. */
+/** Maps the API's error messages to stable translation keys. */
 export function mapBackendError(error: unknown): AppError {
   if (error instanceof AppError) return error
   const message = error instanceof Error ? error.message.toLowerCase() : ''
   const patterns: Array<[string, string]> = [
     ['invalid login credentials', 'auth.errors.invalidCredentials'],
     ['email not confirmed', 'auth.errors.emailNotConfirmed'],
-    ['user already registered', 'auth.errors.emailExists'],
-    ['unable to validate email address', 'auth.errors.invalidEmail'],
-    ['password should be at least', 'auth.errors.weakPassword'],
     ['new password should be different', 'auth.errors.samePassword'],
     ['ratelimit', 'errors.rateLimited'],
     ['rate limit', 'errors.rateLimited'],

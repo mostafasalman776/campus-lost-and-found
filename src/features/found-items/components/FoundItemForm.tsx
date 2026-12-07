@@ -18,12 +18,11 @@ type Props = {
   open: boolean
   onClose: () => void
   onSaved: (kind: ItemKind) => void
-  userId: string
   defaultKind: ItemKind
   item?: FoundItem | null
 }
 
-export function FoundItemForm({ open, onClose, onSaved, userId, item, defaultKind }: Props) {
+export function FoundItemForm({ open, onClose, onSaved, item, defaultKind }: Props) {
   const { t } = useTranslation()
   const toast = useToast()
   const [file, setFile] = useState<File | null>(null)
@@ -103,7 +102,7 @@ export function FoundItemForm({ open, onClose, onSaved, userId, item, defaultKin
     const previousImage = item?.imageUrl ?? null
     try {
       const imageUrl = file
-        ? await storageService.uploadFoundItemImage(userId, file, setProgress)
+        ? await storageService.uploadFoundItemImage(file, setProgress)
         : (item?.imageUrl ?? null)
 
       const payload: FoundItemInput = {
@@ -124,7 +123,7 @@ export function FoundItemForm({ open, onClose, onSaved, userId, item, defaultKin
         if (file && previousImage) await storageService.removeFoundItemImage(previousImage)
         toast.success('notifications.itemUpdated')
       } else {
-        await foundItemsService.create(userId, payload)
+        await foundItemsService.create(payload)
         toast.success('notifications.itemCreated')
       }
       onSaved(kind)

@@ -13,8 +13,8 @@ export default function AuthCallbackPage() {
   const navigate = useNavigate()
   const handled = useRef(false)
 
-  // supabase-js consumes the URL fragment/query itself (detectSessionInUrl),
-  // so the callback only needs to wait for the resulting session.
+  // AuthContext confirms the token from the link while loading,
+  // so this page only needs to wait for the resulting session.
   useEffect(() => {
     if (handled.current || loading) return
     handled.current = true

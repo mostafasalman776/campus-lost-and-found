@@ -37,6 +37,7 @@ jobs:
           ssh -i ~/.ssh/key "$SSH_USER@$HOST" "cd '$APP_DIR' && git fetch origin main && git merge --ff-only origin/main && bash scripts/deploy.sh"
       - name: Health check
         run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 "${APP_URL%/}/api/health" | grep -q '"ok":true'
           for path in / /login; do
             curl --fail --silent --show-error --retry 5 --retry-delay 3 "${APP_URL%/}$path" | grep -q 'id="root"'
           done

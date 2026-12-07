@@ -27,10 +27,10 @@ export function useProfile() {
   )
 
   const updateProfile = useCallback(
-    (patch: Parameters<typeof profileService.updateProfile>[1]) =>
+    (patch: Parameters<typeof profileService.updateProfile>[0]) =>
       run(async () => {
         if (!user) return null
-        const next = await profileService.updateProfile(user.id, patch)
+        const next = await profileService.updateProfile(patch)
         setProfile(next)
         return next
       }),
@@ -42,8 +42,8 @@ export function useProfile() {
       run(async () => {
         if (!user) return null
         const previous = profile?.avatarUrl ?? null
-        const url = await profileService.uploadAvatar(user.id, file)
-        const next = await profileService.updateProfile(user.id, { avatar_url: url })
+        const url = await profileService.uploadAvatar(file)
+        const next = await profileService.updateProfile({ avatar_url: url })
         if (previous && previous !== url) await profileService.removeAvatar(previous)
         setProfile(next)
         return next
@@ -55,7 +55,7 @@ export function useProfile() {
     (notifyMessages: boolean, notifyGeneral: boolean) =>
       run(async () => {
         if (!user) return null
-        const next = await profileService.updateNotificationPreferences(user.id, notifyMessages, notifyGeneral)
+        const next = await profileService.updateNotificationPreferences(notifyMessages, notifyGeneral)
         setProfile(next as Profile)
         return next as Profile
       }),
@@ -71,7 +71,7 @@ export function useProfile() {
     () =>
       run(async () => {
         if (!user) throw new AppError('errors.unexpected')
-        return profileService.deleteAccount(user.id)
+        return profileService.deleteAccount()
       }),
     [run, user],
   )
