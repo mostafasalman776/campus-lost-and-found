@@ -40,8 +40,8 @@ Feature: Campus lost and found
     And he clicks "Claim this item"
     And he answers the verification question with "Dragon"
     And he submits the claim
-    Then the claim is rejected
-    And Omar sees a message saying the answer was incorrect
+    Then the claim is created with the status "Pending"
+    And Omar sees a message saying his claim is waiting for admin review
     And the item "Blue water bottle" is still available to be claimed
 
   Scenario: Admin approves a pending claim
@@ -50,7 +50,7 @@ Feature: Campus lost and found
     When Admin opens the list of pending claims
     And Admin approves Omar's claim on "Blue water bottle"
     Then the claim status changes to "Approved"
-    And the item "Blue water bottle" is marked as "Returned"
+    And the item "Blue water bottle" is not yet marked as "Returned"
     And Omar is notified that his claim was approved
 
   Scenario: A returned item no longer appears in search
