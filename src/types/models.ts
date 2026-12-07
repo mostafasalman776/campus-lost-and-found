@@ -8,6 +8,9 @@ export type ItemCategory =
   | 'Clothing'
   | 'Accessories'
   | 'Other'
+import type { ItemKind } from '@/features/claims/rules'
+export type { ClaimStatus, ItemKind } from '@/features/claims/rules'
+
 export type ItemStatus = 'Active' | 'Returned' | 'Deleted'
 
 export const ITEM_CATEGORIES: ItemCategory[] = [
@@ -29,6 +32,7 @@ export type Profile = {
   preferredLanguage: Language
   notifyMessages: boolean
   notifyGeneral: boolean
+  isAdmin: boolean
   createdAt: string
 }
 
@@ -45,9 +49,11 @@ export type FoundItem = {
   description: string
   additionalDetails: string | null
   category: ItemCategory
-  imageUrl: string
+  imageUrl: string | null
   locationFound: string
   dateFound: string
+  kind: ItemKind
+  verificationQuestion: string | null
   status: ItemStatus
   createdAt: string
   updatedAt: string
@@ -58,9 +64,13 @@ export type FoundItemInput = {
   description: string
   additionalDetails?: string | null
   category: ItemCategory
-  imageUrl: string
+  imageUrl: string | null
   locationFound: string
   dateFound: string
+  kind: ItemKind
+  verificationQuestion?: string
+  /** Left empty on edit to keep the saved answer. */
+  verificationAnswer?: string
 }
 
 export type FoundItemUpdate = Partial<Omit<FoundItem, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>
@@ -103,5 +113,9 @@ export type FoundItemsFilter = {
   location: string
   sort: 'newest' | 'oldest'
   mineOnly: boolean
+  kind: ItemKind
+  /** Inclusive yyyy-mm-dd bounds on the found / lost date; empty means open. */
+  from: string
+  to: string
   page: number
 }

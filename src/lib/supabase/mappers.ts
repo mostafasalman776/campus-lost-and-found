@@ -10,6 +10,7 @@ export function mapProfile(row: ProfileRow): Profile {
     preferredLanguage: row.preferred_language as Language,
     notifyMessages: row.notify_messages,
     notifyGeneral: row.notify_general,
+    isAdmin: Boolean(row.is_admin),
     createdAt: row.created_at,
   }
 }
@@ -29,6 +30,8 @@ export function mapFoundItem(row: FoundItemRow): FoundItem {
     imageUrl: row.image_url,
     locationFound: row.location_found,
     dateFound: row.date_found,
+    kind: row.kind ?? 'found',
+    verificationQuestion: row.verification_question ?? null,
     status: row.status,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
