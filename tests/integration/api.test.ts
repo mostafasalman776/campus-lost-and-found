@@ -9,8 +9,9 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import pg from 'pg'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createApp } from '../../server/app.ts'
 import type { Config } from '../../server/config.ts'
 import { assertSafeRole, createPool } from '../../server/db.ts'
@@ -332,5 +333,141 @@ describe('uploads and account deletion', () => {
     expect(existsSync(join(uploadDir, 'avatars', user.id))).toBe(false)
     expect((await fetch(base + url)).status).toBe(404)
     expect((await visitor()('POST', '/api/auth/login', { email: user.email, password: 'first-password' })).status).toBe(400)
+  })
+})
+
+describe('edges', () => {
+  it('answers bad requests without leaking anything', async () => {
+    const user = await student('edges')
+    expect((await user.api('GET', '/api/health')).data).toEqual({ ok: true })
+    expect((await user.api('GET', '/api/auth/session')).data.user.id).toBe(user.id)
+    expect((await visitor()('GET', '/api/auth/session')).data).toEqual({ user: null })
+    expect((await visitor()('POST', '/api/auth/logout')).status).toBe(200)
+    expect((await user.api('GET', '/api/nothing')).status).toBe(404)
+    expect((await user.api('POST', '/api/claims', Buffer.from('{broken'))).data.message).toBe('invalid input')
+    expect((await user.api('PATCH', '/api/profile', {})).status).toBe(400)
+    expect((await user.api('GET', '/api/items/not-an-id')).status).toBe(400)
+    expect((await user.api('GET', '/api/items?page=0')).status).toBe(400)
+    expect((await user.api('GET', '/api/profiles')).data).toEqual([])
+    expect((await user.api('POST', '/api/auth/password', { password: 'first-password' })).data.message).toBe('new password should be different')
+    expect((await visitor()('POST', '/api/auth/reset/check', { token: 'unknown' })).data).toEqual({ valid: false })
+  })
+
+  it('reads, edits, sorts and soft deletes a post, and rejects values the tables forbid', async () => {
+    const user = await student('editor')
+    const item = await foundItem(user.api, 'Editable thing')
+    await foundItem(user.api, 'Second thing')
+    expect((await user.api('GET', `/api/items/${item.id}`)).data.title).toBe('Editable thing')
+    expect((await user.api('GET', `/api/items/${randomUUID()}`)).data).toBeNull()
+    expect((await user.api('GET', `/api/items/by-ids?ids=${item.id}`)).data).toHaveLength(1)
+    expect((await titles(user.api, 'mineOnly=true&sort=oldest&category=Electronics'))).toEqual(['Editable thing', 'Second thing'])
+    expect((await user.api('PATCH', `/api/items/${item.id}`, { title: 'Edited thing' })).data.title).toBe('Edited thing')
+    expect((await user.api('PATCH', `/api/items/${item.id}`, { category: 'Boats' })).status).toBe(400)
+    expect((await user.api('DELETE', `/api/items/${item.id}`)).data.status).toBe('Deleted')
+    expect((await user.api('GET', '/api/claims/mine')).data).toEqual([])
+    const url = await upload(user.api)
+    expect((await fetch(base + url, { method: 'HEAD' })).headers.get('content-length')).toBe(String(PNG.length))
+    expect((await user.api('DELETE', '/api/uploads', { url })).status).toBe(200)
+    for (const bytes of [[0xff, 0xd8, 0xff, 0xe0], [...Buffer.from('RIFF0000WEBPVP8 ')]]) {
+      expect((await user.api('POST', '/api/uploads/found-items', Buffer.from(bytes))).status).toBe(200)
+    }
+  })
+
+  it('lets the latest sign-up win while an address is unconfirmed, and survives a mail outage', async () => {
+    const email = 'pending@example.com'
+    const body = { fullName: 'Pending', email, password: 'first-password' }
+    await visitor()('POST', '/api/auth/register', body)
+    await visitor()('POST', '/api/auth/register', { ...body, password: 'newest-password' })
+    expect((await visitor()('POST', '/api/auth/confirm', { token: linkToken(email) })).status).toBe(200)
+    expect((await visitor()('POST', '/api/auth/login', { email, password: 'newest-password' })).status).toBe(200)
+
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const broken = createApp(
+      { databaseUrl: appUrl, appUrl: ORIGIN, host: '127.0.0.1', port: 0, uploadDir, production: false, trustProxy: false, smtp: null },
+      async () => {
+        throw new Error('mail server down')
+      },
+    )
+    await new Promise<void>((resolve) => broken.server.listen(0, '127.0.0.1', resolve))
+    const url = `http://127.0.0.1:${(broken.server.address() as AddressInfo).port}`
+    const response = await fetch(`${url}/api/auth/forgot`, { method: 'POST', headers: { Origin: ORIGIN }, body: JSON.stringify({ email }) })
+    expect(response.status).toBe(200)
+    await vi.waitFor(() => expect(log).toHaveBeenCalledWith('Could not send e-mail:', 'mail server down'))
+    // An unexpected failure is logged and answered without details.
+    await broken.db.end()
+    expect(await (await fetch(`${url}/api/health`)).json()).toEqual({ message: 'unexpected error' })
+    broken.server.closeAllConnections()
+    broken.server.close()
+    log.mockRestore()
+  })
+})
+
+describe('command line', () => {
+  const script = (name: string) => fileURLToPath(new URL(`../../server/${name}`, import.meta.url))
+  /** Runs a script file in this process; process.exit becomes a thrown "exit N". */
+  async function run(name: string, args: string[], env: Record<string, string>) {
+    const argv = process.argv
+    process.argv = [argv[0], script(name), ...args]
+    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value)
+    const output: string[] = []
+    const log = vi.spyOn(console, 'log').mockImplementation((line) => void output.push(String(line)))
+    const error = vi.spyOn(console, 'error').mockImplementation((line) => void output.push(String(line)))
+    const exit = vi.spyOn(process, 'exit').mockImplementation((code) => {
+      throw new Error(`exit ${code}`)
+    })
+    try {
+      vi.resetModules()
+      await import(/* @vite-ignore */ `../../server/${name}`)
+    } catch (failure) {
+      output.push((failure as Error).message)
+    } finally {
+      process.argv = argv
+      vi.unstubAllEnvs()
+      for (const spy of [log, error, exit]) spy.mockRestore()
+    }
+    return output.join('\n')
+  }
+
+  it('make-admin promotes a registered student', async () => {
+    const user = await student('promoted')
+    const env = { DATABASE_ADMIN_URL: adminUrl }
+    expect(await run('make-admin.ts', [], env)).toContain('Usage')
+    expect(await run('make-admin.ts', ['nobody@example.com'], env)).toContain('No account')
+    expect(await run('make-admin.ts', [user.email.toUpperCase()], env)).toContain('is now a Student Affairs admin')
+    expect((await user.api('GET', '/api/profile')).data.is_admin).toBe(true)
+  })
+
+  it('migrate reports an up to date database, and rolls back a migration that fails', async () => {
+    expect(await run('migrate.ts', [], { DATABASE_ADMIN_URL: adminUrl, DATABASE_URL: appUrl })).toContain('up to date')
+
+    const broken = `${database}_broken`
+    await sql(superuserUrl, `create database ${broken} owner clf_test_owner`)
+    const url = withDatabase(superuserUrl, broken, 'clf_test_owner', 'owner')
+    await sql(url, 'create table public.profiles (id int)')
+    await expect(migrate(url, appUrl)).rejects.toThrow(/^Migration .*\.sql failed/)
+    expect((await sql(url, 'select name from app.migrations')).rows.map((row) => row.name)).toEqual(['0000_compat.sql'])
+    await sql(superuserUrl, `drop database ${broken} with (force)`)
+    // Creating and dropping a database takes seconds on a slow disk.
+  }, 30_000)
+
+  it('the server entry starts on the configured port and stops on a signal', async () => {
+    const handlers: Record<string, () => void> = {}
+    const once = vi.spyOn(process, 'once').mockImplementation((signal, handler) => {
+      handlers[signal as string] = handler as () => void
+      return process
+    })
+    const output: string[] = []
+    const log = vi.spyOn(console, 'log').mockImplementation((line) => void output.push(String(line)))
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never)
+    for (const [key, value] of Object.entries({ DATABASE_URL: appUrl, APP_URL: ORIGIN, APP_ENV: 'test', PORT: '0', SMTP_HOST: '' })) {
+      vi.stubEnv(key, value)
+    }
+    vi.resetModules()
+    await import('../../server/index.ts')
+    await vi.waitFor(() => expect(output.join()).toContain('SMTP is not set'))
+    handlers.SIGTERM()
+    await vi.waitFor(() => expect(exit).toHaveBeenCalledWith(0))
+    vi.unstubAllEnvs()
+    for (const spy of [once, log, exit]) spy.mockRestore()
   })
 })

@@ -29,9 +29,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
       - run: npm run bdd
-      - run: npm run test:integration
+      # Unit and integration tests; fails below 80% coverage (see vite.config.ts).
+      - run: npm run coverage
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
       - run: npm run build

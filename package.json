@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "test": "vitest run --exclude \"tests/integration/**\"",
     "test:integration": "vitest run tests/integration",
+    "coverage": "vitest run --coverage",
     "bdd": "node --import tsx node_modules/@cucumber/cucumber/bin/cucumber.js"
   },
   "dependencies": {
@@ -42,6 +43,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "embedded-postgres": "^17.12.0-beta.19",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",

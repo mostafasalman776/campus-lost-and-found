@@ -67,9 +67,10 @@ Otherwise put your connection strings in `.env`.
 ```bash
 npm run lint
 npm run typecheck
-npm test                    # claim rules (Vitest)
+npm test                    # unit tests (Vitest)
 npm run bdd                 # Cucumber scenarios, against the demo backend
 npm run test:integration    # the real server against a real PostgreSQL
+npm run coverage            # both Vitest suites; fails below 80% (CI runs this)
 npm run build
 ```
 

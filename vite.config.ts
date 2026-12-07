@@ -24,5 +24,25 @@ export default defineConfig(({ mode }) => {
       sourcemap: false,
       chunkSizeWarningLimit: 900,
     },
+    test: {
+      coverage: {
+        provider: 'v8',
+        reporter: ['text', 'json-summary', 'html'],
+        // Measured: the whole server and the web app's logic (API client, rules,
+        // services, utils, validation schemas).
+        include: [
+          'server/**/*.ts',
+          'src/lib/**/*.ts',
+          'src/services/**/*.ts',
+          'src/utils/**/*.ts',
+          'src/features/*/*.ts',
+          'src/features/*/services/**/*.ts',
+          'src/features/*/types/**/*.ts',
+        ],
+        // Not measured: React components and pages (.tsx), contexts, React hooks,
+        // translations and src/types. Those are checked by hand in the browser.
+        thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+      },
+    },
   }
 })
