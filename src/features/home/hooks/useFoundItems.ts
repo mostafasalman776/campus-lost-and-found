@@ -10,6 +10,9 @@ const initialFilters: FoundItemsFilter = {
   location: '',
   sort: 'newest',
   mineOnly: false,
+  kind: 'found',
+  from: '',
+  to: '',
   page: 1,
 }
 
@@ -46,10 +49,11 @@ export function useFoundItems(userId: string) {
   }, [refresh])
 
   const updateFilter = useCallback(<K extends keyof FoundItemsFilter>(key: K, value: FoundItemsFilter[K]) => {
-    setFilters((current) => ({ ...current, [key]: value, page: 1 }))
+    // Places differ between the two tabs, so a tab switch drops the place filter.
+    setFilters((current) => ({ ...current, ...(key === 'kind' && { location: '' }), [key]: value, page: 1 }))
   }, [])
 
-  const clearFilters = useCallback(() => setFilters(initialFilters), [])
+  const clearFilters = useCallback(() => setFilters((current) => ({ ...initialFilters, kind: current.kind })), [])
 
   const loadMore = useCallback(async () => {
     if (loading || loadingMore || items.length >= total) return

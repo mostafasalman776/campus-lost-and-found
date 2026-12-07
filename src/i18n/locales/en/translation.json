@@ -37,7 +37,8 @@
     "primary": "Primary navigation",
     "home": "Home",
     "chat": "Chat",
-    "settings": "Settings"
+    "settings": "Settings",
+    "claims": "Claims"
   },
   "auth": {
     "welcome": "Welcome to Campus Lost & Found",
@@ -104,7 +105,7 @@
   "home": {
     "welcome": "Welcome back, {{name}}!",
     "subtitle": "Helping students reconnect with their lost belongings.",
-    "reportItem": "Report a Found Item",
+    "reportItem": "Report an item",
     "searchPlaceholder": "Search items by title or description…",
     "category": "Category",
     "location": "Location",
@@ -115,13 +116,12 @@
     "oldest": "Oldest first",
     "allPosts": "All items",
     "myPosts": "My items",
-    "results_one": "{{count}} item found",
-    "results_other": "{{count}} items found",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
     "loadingMore": "Loading more…",
     "foundBy": "Found by",
     "foundOn": "Found on",
     "posted": "Reported {{date}}",
-    "contact": "Contact",
     "contactSelf": "This is your item",
     "returnedBadge": "Returned",
     "empty": {
@@ -132,11 +132,29 @@
       "title": "No matching items",
       "body": "Try a different search term or clear the filters."
     },
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "tabs": {
+      "label": "Type of post",
+      "found": "Found items",
+      "lost": "Lost reports"
+    },
+    "foundFrom": "Found from",
+    "lostFrom": "Lost from",
+    "dateTo": "To",
+    "lostOn": "Lost on",
+    "reportedBy": "Reported by",
+    "claimIt": "This is mine: claim it",
+    "contactFinder": "Contact finder",
+    "iFoundThis": "I found this",
+    "gotItBack": "I got it back",
+    "emptyLost": {
+      "title": "No lost reports yet",
+      "body": "Lost something on campus? Post a report so others can reach you."
+    }
   },
   "itemForm": {
-    "createTitle": "Report a found item",
-    "editTitle": "Edit found item",
+    "createTitle": "Report an item",
+    "editTitle": "Edit post",
     "subtitle": "Share enough detail so the owner can recognise their belongings.",
     "title": "Item title",
     "titlePlaceholder": "e.g. Black wireless headphones",
@@ -167,11 +185,28 @@
     "imageErrors": {
       "type": "Please choose a JPG, PNG or WebP image.",
       "size": "The image must be smaller than 5 MB."
-    }
+    },
+    "kindLabel": "What happened?",
+    "kindFound": "I found something",
+    "kindLost": "I lost something",
+    "lostSubtitle": "Others see this in Lost reports and can message you if they have it.",
+    "lostTitle": "What did you lose?",
+    "lostTitlePlaceholder": "e.g. Black wallet",
+    "lostLocation": "Where did you last have it?",
+    "dateLost": "Date lost",
+    "imageOptional": "Photo (optional)",
+    "submitLost": "Post lost report",
+    "question": "Verification question",
+    "questionPlaceholder": "e.g. What is inside the front pocket?",
+    "answer": "Correct answer",
+    "answerHint": "Only you and Student Affairs can see this answer.",
+    "answerKeep": "Leave empty to keep the saved answer.",
+    "closeTitle": "Got it back?",
+    "closeBody": "This closes your lost report. It will no longer appear in the feed."
   },
   "chat": {
     "title": "Messages",
-    "subtitle": "Private conversations about found items",
+    "subtitle": "Private conversations about lost and found items",
     "listTitle": "Conversations",
     "searchPlaceholder": "Search conversations…",
     "noConversations": {
@@ -189,7 +224,7 @@
     "send": "Send message",
     "emptyMessages": {
       "title": "No messages yet",
-      "body": "Say hello and describe what you lost."
+      "body": "Say hello and share the details about the item."
     },
     "unread_one": "{{count}} unread",
     "unread_other": "{{count}} unread",
@@ -257,7 +292,11 @@
     "languageUpdated": "Language preference saved",
     "accountDeleted": "Your account has been deleted",
     "logout": "Signed out",
-    "conversationReady": "Conversation is ready"
+    "conversationReady": "Conversation is ready",
+    "claimSent": "Claim sent for review",
+    "claimApproved": "Claim approved",
+    "claimRejected": "Claim rejected",
+    "reportClosed": "Lost report closed"
   },
   "errors": {
     "unexpected": "Something went wrong. Please try again.",
@@ -280,6 +319,43 @@
       "invalidDate": "Enter a valid date",
       "futureDate": "Date cannot be in the future",
       "invalidMessage": "Enter a message before sending"
+    }
+  },
+  "claims": {
+    "title": "Claims",
+    "subtitle": "Student Affairs: check each answer before approving.",
+    "tabs": "Claim status",
+    "pending": "Pending ({{count}})",
+    "approved": "Approved ({{count}})",
+    "dialogTitle": "Claim \"{{title}}\"",
+    "dialogBody": "Answer the finder's question. Student Affairs checks your answer.",
+    "genericQuestion": "Describe something only the owner would know.",
+    "yourAnswer": "Your answer",
+    "send": "Send claim",
+    "claimedBy": "Claimed by {{name}} · {{date}}",
+    "question": "Question",
+    "noQuestion": "No question was set for this item.",
+    "correctAnswer": "Correct answer",
+    "givenAnswer": "Student's answer",
+    "approve": "Approve",
+    "reject": "Reject",
+    "emptyPending": "No claims waiting for review.",
+    "emptyApproved": "No items waiting for pickup.",
+    "status": {
+      "Pending": "Claim pending review",
+      "Approved": "Approved: collect it from Student Affairs",
+      "Rejected": "Claim rejected"
+    },
+    "errors": {
+      "question_required": "Add a verification question and its answer.",
+      "claim_empty": "Write an answer first.",
+      "claim_own": "You posted this item.",
+      "claim_unavailable": "This item is no longer available.",
+      "claim_duplicate": "You have already claimed this item.",
+      "claim_taken": "This item has already been claimed.",
+      "not_admin": "Only Student Affairs can do that.",
+      "not_pending": "This claim has already been reviewed.",
+      "no_approved_claim": "Approve a claim before marking the item as returned."
     }
   }
 }

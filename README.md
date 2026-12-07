@@ -11,7 +11,9 @@ A complete full-stack web application that helps students report items they foun
 | Area | Features |
 | --- | --- |
 | Auth | Email/password sign-up (any valid email — university domain is optional), email verification, login, logout, forgot password, password reset, persistent sessions, protected routes, translated auth errors |
-| Home | Personalised welcome, report button, real database feed, image upload with progress, search by title/description, category and location filters, newest/oldest sort, pagination ("load more"), edit/delete/mark-returned for own posts |
+| Home | Personalised welcome, report button, real database feed, image upload with progress, search by title/description, category, location and date filters, newest/oldest sort, pagination ("load more"), edit/delete for own posts |
+| Lost reports | A second feed tab for lost items (photo optional); others reply with "I found this" and the owner closes the report |
+| Claims | Found items carry a verification question; students claim them, Student Affairs approves or rejects and marks them returned |
 | Contact | Contact button is the only conversation entry point; self-contact blocked; duplicates prevented; existing conversation is reused; linked to the exact found-item post |
 | Chat | Conversation list with other student, item, last message, timestamp and unread badge; realtime messages and conversation updates; mark-as-read; auto-scroll; responsive list/thread layout; participant-only RLS |
 | Settings | Avatar upload, full name, read-only email, password change, English/Arabic preference, notification preferences, logout, account deletion with typed confirmation |
@@ -79,7 +81,19 @@ Find both values in **Supabase Dashboard → Project Settings → API**. Use the
 npm run dev      # http://localhost:5173
 npm run build    # typecheck + production bundle in dist/
 npm run preview  # preview the production bundle
+npm run demo     # preview with fake data, no Supabase needed (port 5174, signed in as an admin)
 ```
+
+### Tests
+
+```bash
+npm run lint       # ESLint
+npm run typecheck  # TypeScript
+npm test           # unit tests for the claim rules (Vitest, tests/)
+npm run bdd        # Cucumber scenarios (features/), run against the demo backend
+```
+
+CI runs all four plus the build on every pull request.
 
 ---
 
@@ -100,6 +114,19 @@ npm run preview  # preview the production bundle
 9. `supabase/migrations/0009_harden_open_conversation.sql`
 10. `supabase/migrations/0010_soft_delete_and_dates.sql`
 11. `supabase/migrations/0011_security_writes_and_listing.sql`
+12. `supabase/migrations/0012_claims_and_lost_reports.sql`
+
+An existing project only needs the files it has not run yet. **Run 0012 before deploying this version**: the app reads the new columns and tables.
+
+### Student Affairs admin
+
+Admins are set by hand; the app cannot change this flag. In the SQL Editor:
+
+```sql
+update public.profiles set is_admin = true where university_email = 'admin@example.com';
+```
+
+The user then reloads the app and sees the **Claims** tab.
 
 **Option B — Supabase CLI:**
 
@@ -169,7 +196,8 @@ Run `supabase/seed.sql` in the SQL Editor if you want demo posts. It creates two
 - As a second user, search/filter, click **Contact**, confirm you land in a conversation; reload the page and verify it is still listed for both users.
 - Send messages in two browser windows and confirm realtime delivery and unread badges.
 - Try to contact your own post (button is hidden; the RPC also rejects it) and confirm repeat contacts reuse the same conversation.
-- Edit, mark returned and delete your own post; verify RLS blocks the same calls from another account (e.g. via the SQL editor with a JWT from the other user).
+- As a second user, claim a found item; as an admin, approve it and mark it returned; confirm the finder has no "mark returned" button and a student cannot read `item_answers` of others.
+- Edit and delete your own post; verify RLS blocks the same calls from another account (e.g. via the SQL editor with a JWT from the other user).
 - Switch to Arabic and back: verify RTL layout, chat bubbles, form alignment and persistence after refresh.
 - Test at mobile, tablet and desktop widths; confirm no horizontal overflow and bottom navigation spacing.
 

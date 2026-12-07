@@ -8,6 +8,8 @@ export type ProfileRow = {
   preferred_language: 'en' | 'ar'
   notify_messages: boolean
   notify_general: boolean
+  /** Set in the database only. */
+  is_admin: boolean
   created_at: string
 }
 
@@ -21,7 +23,7 @@ export type ProfileInsert = {
   notify_general?: boolean
 }
 
-export type ProfileUpdate = Partial<Omit<ProfileRow, 'id' | 'created_at'>>
+export type ProfileUpdate = Partial<Omit<ProfileRow, 'id' | 'created_at' | 'is_admin'>>
 
 export type FoundItemRow = {
   id: string
@@ -30,9 +32,11 @@ export type FoundItemRow = {
   description: string
   additional_details: string | null
   category: string
-  image_url: string
+  image_url: string | null
   location_found: string
   date_found: string
+  kind: 'found' | 'lost'
+  verification_question: string | null
   status: 'Active' | 'Returned' | 'Deleted'
   created_at: string
   updated_at: string
@@ -44,13 +48,30 @@ export type FoundItemInsert = {
   description: string
   additional_details?: string | null
   category: string
-  image_url: string
+  image_url: string | null
   location_found: string
   date_found: string
+  kind?: 'found' | 'lost'
+  verification_question?: string | null
+  /** Write only: the database moves it to item_answers. */
+  verification_answer?: string
   status?: 'Active' | 'Returned'
 }
 
-export type FoundItemUpdate = Partial<Omit<FoundItemRow, 'id' | 'user_id' | 'created_at' | 'updated_at'>>
+export type FoundItemUpdate = Partial<Omit<FoundItemRow, 'id' | 'user_id' | 'created_at' | 'updated_at'>> & {
+  verification_answer?: string
+}
+
+export type ClaimRow = {
+  id: string
+  item_id: string
+  claimant_id: string
+  answer: string
+  status: 'Pending' | 'Approved' | 'Rejected'
+  created_at: string
+}
+
+export type ItemAnswerRow = { item_id: string; answer: string }
 
 export type ConversationRow = {
   id: string
@@ -96,6 +117,8 @@ export type Database = {
       found_items: { Row: FoundItemRow; Insert: FoundItemInsert; Update: FoundItemUpdate; Relationships: [] }
       conversations: { Row: ConversationRow; Insert: ConversationRow; Update: ConversationRow; Relationships: [] }
       messages: { Row: MessageRow; Insert: MessageInsert; Update: Partial<MessageRow>; Relationships: [] }
+      claims: { Row: ClaimRow; Insert: never; Update: never; Relationships: [] }
+      item_answers: { Row: ItemAnswerRow; Insert: never; Update: never; Relationships: [] }
     }
     Views: Record<string, never>
     Functions: {
@@ -104,6 +127,9 @@ export type Database = {
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: number }
       get_unread_message_count: { Args: Record<string, never>; Returns: number }
       get_conversation_summaries: { Args: Record<string, never>; Returns: ConversationSummaryRow[] }
+      submit_claim: { Args: { p_item_id: string; p_answer: string }; Returns: string }
+      review_claim: { Args: { p_claim_id: string; p_approve: boolean }; Returns: void }
+      mark_item_returned: { Args: { p_item_id: string }; Returns: void }
       delete_my_account: { Args: Record<string, never>; Returns: void }
     }
     Enums: Record<string, never>

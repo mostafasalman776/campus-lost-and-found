@@ -3,6 +3,7 @@ export const ROUTES = {
   chat: '/chat',
   conversation: (id: string) => `/chat/${id}`,
   settings: '/settings',
+  claims: '/claims',
   login: '/login',
   register: '/register',
   forgotPassword: '/forgot-password',

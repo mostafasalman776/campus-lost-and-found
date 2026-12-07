@@ -18,10 +18,10 @@ export function FeedFilters({ filters, onChange, onClear, resultCount }: Props) 
   const [locations, setLocations] = useState<string[]>([])
 
   useEffect(() => {
-    void foundItemsService.distinctLocations().then(setLocations).catch(() => setLocations([]))
-  }, [])
+    void foundItemsService.distinctLocations(filters.kind).then(setLocations).catch(() => setLocations([]))
+  }, [filters.kind])
 
-  const active = Boolean(filters.search || filters.category || filters.location || filters.mineOnly)
+  const active = Boolean(filters.search || filters.category || filters.location || filters.from || filters.to || filters.mineOnly)
 
   return (
     <section className="mt-6">
@@ -68,6 +68,17 @@ export function FeedFilters({ filters, onChange, onClear, resultCount }: Props) 
             </option>
           ))}
         </Select>
+        {(['from', 'to'] as const).map((key) => (
+          <label key={key} className="flex items-center gap-1.5 text-xs font-medium text-muted">
+            {key === 'from' ? t(filters.kind === 'lost' ? 'home.lostFrom' : 'home.foundFrom') : t('home.dateTo')}
+            <Input
+              type="date"
+              value={filters[key]}
+              onChange={(event) => onChange(key, event.target.value)}
+              className="h-9 w-36 py-1 text-xs"
+            />
+          </label>
+        ))}
         <Select
           value={filters.sort}
           onChange={(event) => onChange('sort', event.target.value as 'newest' | 'oldest')}

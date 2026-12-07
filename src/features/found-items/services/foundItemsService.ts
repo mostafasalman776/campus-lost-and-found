@@ -2,27 +2,14 @@ import { supabase } from '@/lib/supabase/client'
 import { mapFoundItem, mapPublicProfile } from '@/lib/supabase/mappers'
 import type { FoundItemRow, FoundItemUpdate } from '@/lib/supabase/types'
 import { AppError, toAppError } from '@/services/errors'
-import type { FoundItem, FoundItemInput, FoundItemsFilter, ItemCategory } from '@/types/models'
+import type { FoundItem, FoundItemInput, FoundItemsFilter, ItemCategory, ItemKind } from '@/types/models'
+import { applyFeedFilters } from './feedQuery'
 
 export const PAGE_SIZE = 9
 
-const sanitize = (value: string) => value.trim().replace(/[%,()]/g, ' ')
-
-const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&')
-
 export const foundItemsService = {
   async list(filters: FoundItemsFilter, userId: string): Promise<{ items: FoundItem[]; total: number }> {
-    let query = supabase.from('found_items').select('*', { count: 'exact' })
-    // Returned items leave the public feed; their owner still sees them under "My items".
-    query = filters.mineOnly ? query.neq('status', 'Deleted') : query.eq('status', 'Active')
-
-    if (filters.search.trim()) {
-      const term = sanitize(filters.search)
-      query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`)
-    }
-    if (filters.category) query = query.eq('category', filters.category)
-    if (filters.location.trim()) query = query.ilike('location_found', `%${escapeLike(filters.location.trim())}%`)
-    if (filters.mineOnly) query = query.eq('user_id', userId)
+    const query = applyFeedFilters(supabase.from('found_items').select('*', { count: 'exact' }), filters, userId)
 
     const from = (filters.page - 1) * PAGE_SIZE
     const { data, error, count } = await query
@@ -58,6 +45,9 @@ export const foundItemsService = {
         image_url: input.imageUrl,
         location_found: input.locationFound.trim(),
         date_found: input.dateFound,
+        kind: input.kind,
+        verification_question: input.verificationQuestion?.trim() || null,
+        verification_answer: input.verificationAnswer?.trim() || undefined,
       })
       .select('*')
       .single<FoundItemRow>()
@@ -76,6 +66,8 @@ export const foundItemsService = {
       image_url: input.imageUrl,
       location_found: input.locationFound.trim(),
       date_found: input.dateFound,
+      verification_question: input.verificationQuestion?.trim() || null,
+      verification_answer: input.verificationAnswer?.trim() || undefined,
     }
     const { data, error } = await supabase.from('found_items').update(patch).eq('id', id).select('*').single<FoundItemRow>()
     if (error) throw toAppError(error)
@@ -88,7 +80,8 @@ export const foundItemsService = {
     if (error) throw toAppError(error)
   },
 
-  async markReturned(id: string): Promise<FoundItem> {
+  /** Lost reports only: found items are returned by Student Affairs. */
+  async closeLostReport(id: string): Promise<FoundItem> {
     const { data, error } = await supabase
       .from('found_items')
       .update({ status: 'Returned' })
@@ -106,8 +99,8 @@ export const foundItemsService = {
     return (data ?? []).map(mapPublicProfile)
   },
 
-  async distinctLocations(): Promise<string[]> {
-    const { data, error } = await supabase.from('found_items').select('location_found').neq('status', 'Deleted').order('location_found')
+  async distinctLocations(kind: ItemKind): Promise<string[]> {
+    const { data, error } = await supabase.from('found_items').select('location_found').eq('kind', kind).neq('status', 'Deleted').order('location_found')
     if (error) throw toAppError(error)
     return [...new Set((data ?? []).map((row) => (row as { location_found: string }).location_found))]
   },
