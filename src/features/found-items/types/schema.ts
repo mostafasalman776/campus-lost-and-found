@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { Translate } from '@/features/auth/types/schemas'
-import { ITEM_CATEGORIES } from '@/types/models'
+import { ITEM_CATEGORIES, type ItemKind } from '@/types/models'
 
 export const localDateString = () => {
   const now = new Date()
@@ -16,8 +16,13 @@ const isValidCalendarDate = (value: string) => {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
 }
 
-export const foundItemSchema = (t: Translate) =>
-  z.object({
+export const foundItemSchema = (t: Translate, kind: ItemKind, hasSavedQuestion: boolean) => {
+  const answer = z.string().trim().max(200, t('errors.validation.maxLength', { count: 200 }))
+  const question = answer.min(5, t('errors.validation.minLength', { count: 5 }))
+  return z.object({
+    // Lost reports have no verification question.
+    verificationQuestion: kind === 'found' ? question : z.string().optional(),
+    verificationAnswer: kind === 'found' && !hasSavedQuestion ? answer.min(1, t('errors.validation.required')) : answer.optional(),
     title: z
       .string()
       .trim()
@@ -44,5 +49,6 @@ export const foundItemSchema = (t: Translate) =>
         message: t('errors.validation.futureDate'),
       }),
   })
+}
 
 export type FoundItemFormValues = z.infer<ReturnType<typeof foundItemSchema>>

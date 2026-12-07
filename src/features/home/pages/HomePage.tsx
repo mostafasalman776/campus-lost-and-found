@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { PackageOpen, Plus, SearchX } from 'lucide-react'
@@ -11,9 +11,12 @@ import { FoundItemCard } from '@/features/found-items/components/FoundItemCard'
 import { FoundItemForm } from '@/features/found-items/components/FoundItemForm'
 import { foundItemsService } from '@/features/found-items/services/foundItemsService'
 import { chatService } from '@/features/chat/services/chatService'
+import { ClaimDialog } from '@/features/claims/ClaimDialog'
+import { claimsService } from '@/features/claims/claimsService'
 import { ROUTES } from '@/routes/paths'
 import { notifyError } from '@/utils/notify'
-import type { FoundItem, PublicProfile } from '@/types/models'
+import type { ClaimStatus, FoundItem, PublicProfile } from '@/types/models'
+import { cn } from '@/utils/cn'
 import { FeedFilters } from '../components/FeedFilters'
 import { HomeHeader } from '../components/HomeHeader'
 import { useFoundItems } from '../hooks/useFoundItems'
@@ -28,7 +31,9 @@ export default function HomePage() {
   const [formOpen, setFormOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<FoundItem | null>(null)
   const [deletingItem, setDeletingItem] = useState<FoundItem | null>(null)
-  const [returningItem, setReturningItem] = useState<FoundItem | null>(null)
+  const [closingItem, setClosingItem] = useState<FoundItem | null>(null)
+  const [claimingItem, setClaimingItem] = useState<FoundItem | null>(null)
+  const [myClaims, setMyClaims] = useState<Record<string, ClaimStatus>>({})
   const [busy, setBusy] = useState(false)
   const [contactingId, setContactingId] = useState<string | null>(null)
 
@@ -39,6 +44,20 @@ export default function HomePage() {
       setProfiles((current) => ({ ...current, ...Object.fromEntries(rows.map((row) => [row.id, row])) }))
     })
   }, [authorIds])
+
+  const userId = user?.id
+  const loadClaims = useCallback(async () => {
+    if (!userId) return
+    try {
+      setMyClaims(await claimsService.mine(userId))
+    } catch (error) {
+      notifyError(toast, error)
+    }
+  }, [userId, toast])
+
+  useEffect(() => {
+    void loadClaims()
+  }, [loadClaims])
 
   const openCreate = () => {
     setEditingItem(null)
@@ -65,13 +84,13 @@ export default function HomePage() {
     }
   }
 
-  const confirmReturn = async () => {
-    if (!returningItem) return
+  const confirmClose = async () => {
+    if (!closingItem) return
     setBusy(true)
     try {
-      await foundItemsService.markReturned(returningItem.id)
-      toast.success('notifications.itemReturned')
-      setReturningItem(null)
+      await foundItemsService.closeLostReport(closingItem.id)
+      toast.success('notifications.reportClosed')
+      setClosingItem(null)
       await feed.refresh()
     } catch (error) {
       notifyError(toast, error)
@@ -109,6 +128,20 @@ export default function HomePage() {
         </Button>
       </section>
 
+      <div role="group" aria-label={t('home.tabs.label')} className="mt-6 flex gap-1 rounded-[10px] border border-line bg-white p-1 sm:inline-flex">
+        {(['found', 'lost'] as const).map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            aria-pressed={feed.filters.kind === kind}
+            onClick={() => feed.updateFilter('kind', kind)}
+            className={cn('h-10 flex-1 rounded-[8px] px-6 text-sm font-semibold transition-colors', feed.filters.kind === kind ? 'bg-brand text-white' : 'text-muted hover:text-ink')}
+          >
+            {t(`home.tabs.${kind}`)}
+          </button>
+        ))}
+      </div>
+
       <FeedFilters
         filters={feed.filters}
         onChange={feed.updateFilter}
@@ -141,14 +174,16 @@ export default function HomePage() {
                 onContact={(target) => void contact(target)}
                 onEdit={openEdit}
                 onDelete={setDeletingItem}
-                onMarkReturned={setReturningItem}
+                onClose={setClosingItem}
+                claim={myClaims[item.id]}
+                onClaim={setClaimingItem}
               />
             ))}
       </section>
 
       {!feed.loading && feed.items.length === 0 && !feed.error && (
         <div className="mt-5">
-          {feed.filters.search || feed.filters.category || feed.filters.location || feed.filters.mineOnly ? (
+          {feed.filters.search || feed.filters.category || feed.filters.location || feed.filters.from || feed.filters.to || feed.filters.mineOnly ? (
             <EmptyState
               icon={<SearchX size={22} />}
               title={t('home.noResults.title')}
@@ -158,8 +193,8 @@ export default function HomePage() {
           ) : (
             <EmptyState
               icon={<PackageOpen size={22} />}
-              title={t('home.empty.title')}
-              description={t('home.empty.body')}
+              title={t(feed.filters.kind === 'lost' ? 'home.emptyLost.title' : 'home.empty.title')}
+              description={t(feed.filters.kind === 'lost' ? 'home.emptyLost.body' : 'home.empty.body')}
               action={<Button onClick={openCreate}><Plus size={17} /> {t('home.reportItem')}</Button>}
             />
           )}
@@ -177,7 +212,8 @@ export default function HomePage() {
       <FoundItemForm
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        onSaved={() => void feed.refresh()}
+        defaultKind={feed.filters.kind}
+        onSaved={(kind) => (kind === feed.filters.kind ? void feed.refresh() : feed.updateFilter('kind', kind))}
         userId={user?.id ?? ''}
         item={editingItem}
       />
@@ -193,14 +229,16 @@ export default function HomePage() {
       />
 
       <ConfirmDialog
-        open={Boolean(returningItem)}
-        onClose={() => setReturningItem(null)}
-        onConfirm={() => void confirmReturn()}
-        title={t('itemForm.returnTitle')}
-        description={t('itemForm.returnBody')}
-        confirmLabel={t('itemForm.returnConfirm')}
+        open={Boolean(closingItem)}
+        onClose={() => setClosingItem(null)}
+        onConfirm={() => void confirmClose()}
+        title={t('itemForm.closeTitle')}
+        description={t('itemForm.closeBody')}
+        confirmLabel={t('home.gotItBack')}
         loading={busy}
       />
+
+      <ClaimDialog item={claimingItem} onClose={() => setClaimingItem(null)} onSent={() => void loadClaims()} />
     </>
   )
 }

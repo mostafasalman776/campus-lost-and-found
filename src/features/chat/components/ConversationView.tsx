@@ -75,7 +75,7 @@ export function ConversationView({ otherProfile, item, messages, loading, sendin
           to={ROUTES.home}
           className="flex items-center gap-3 border-b border-line bg-canvas px-4 py-2.5 transition-colors hover:bg-[#f1f1f1]"
         >
-          <img src={item.imageUrl} alt="" className="h-11 w-11 rounded-lg object-cover" />
+          {item.imageUrl && <img src={item.imageUrl} alt="" className="h-11 w-11 rounded-lg object-cover" />}
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold">{item.title}</p>
             <p className="flex items-center gap-1 truncate text-[11px] text-muted">
