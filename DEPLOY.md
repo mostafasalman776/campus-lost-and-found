@@ -5,7 +5,7 @@ A push to `main` runs CI, then `.github/workflows/deploy.yml` connects to the se
 ## One-time setup
 
 ### 1. Supabase
-- Run migrations `0010` and `0011` in the SQL Editor (after `0001` to `0009`).
+- Run migrations `0010`, `0011` and `0012` in the SQL Editor (after `0001` to `0009`), `0012` before deploying the code that uses it.
 - Authentication → URL Configuration: set Site URL to `https://YOUR_DOMAIN` and add the redirect URLs `https://YOUR_DOMAIN/auth/callback` and `https://YOUR_DOMAIN/reset-password`.
 - If `seed.sql` was ever run, delete the two demo accounts.
 
