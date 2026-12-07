@@ -2,6 +2,8 @@
 
 A web application that helps students report items they found or lost on campus, claim them and privately contact each other. React + TypeScript + Vite in the browser, a small Node server and PostgreSQL behind it.
 
+**Live app:** https://lost.elkyoubi.com
+
 ---
 
 ## 1. What is implemented
