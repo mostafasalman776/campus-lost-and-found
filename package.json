@@ -5,19 +5,26 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "server": "node --watch server/index.ts",
+    "start": "node server/index.ts",
+    "db:local": "node scripts/local-db.ts",
+    "db:migrate": "node server/migrate.ts",
+    "make-admin": "node server/make-admin.ts",
     "demo": "vite --mode demo --port 5174",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
-    "test": "vitest run",
+    "test": "vitest run --exclude \"tests/integration/**\"",
+    "test:integration": "vitest run tests/integration",
     "bdd": "node --import tsx node_modules/@cucumber/cucumber/bin/cucumber.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
-    "@supabase/supabase-js": "^2.119.2",
     "i18next": "^27.2.10",
     "lucide-react": "^1.82.0",
+    "nodemailer": "^10.6.4",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",
@@ -30,9 +37,12 @@
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.15.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "embedded-postgres": "^17.12.0-beta.19",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "tailwindcss": "^4.3.5",
@@ -41,5 +51,8 @@
     "typescript-eslint": "^8.75.0",
     "vite": "^7.3.8",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
