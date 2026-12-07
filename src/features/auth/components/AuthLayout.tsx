@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { BellRing, MessageSquareText, SearchCheck } from 'lucide-react'
 import { Logo } from '@/components/common/Logo'
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
-import { ConfigurationBanner } from '@/components/layout/ConfigurationBanner'
 
 export function AuthLayout() {
   const { t } = useTranslation()
@@ -39,7 +38,7 @@ export function AuthLayout() {
           <LanguageSwitcher />
         </div>
         <div className="w-full max-w-[420px]">
-          <div className="mb-6"><ConfigurationBanner /></div>
+          <div className="mb-6" />
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>

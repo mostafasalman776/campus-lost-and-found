@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict'
 import { Given, Then, When } from '@cucumber/cucumber'
-import { as, client, en, feed, itemByTitle, post, signIn, state } from './support.ts'
+import { as, attempt, en, feed, itemByTitle, post, request, signIn, state } from './support.ts'
 
 const titles = async (kind: 'found' | 'lost') => (await feed({ kind })).map((i) => i.title)
 
-async function setStatus(title: string, status: 'Returned') {
-  const { error } = await client.from('found_items').update({ status }).eq('id', itemByTitle(title)!.id)
-  state.error = error?.message ?? ''
-}
+const markReturnedByOwner = (title: string) => attempt(() => request('POST', `/api/items/${itemByTitle(title)!.id}/close`))
 
 Given('{word} reports losing {string} without a photo', async (name: string, title: string) => {
   signIn(name)
@@ -21,7 +18,7 @@ Given('{word} found {string} on {string} in {string}', async (name: string, titl
 })
 
 When('{word} says she got {string} back', async (name: string, title: string) => {
-  await as(name, () => setStatus(title, 'Returned'))
+  await as(name, () => markReturnedByOwner(title))
   assert.equal(state.error, '')
 })
 
@@ -30,7 +27,7 @@ When('{word} posts the found item {string} without a verification question', asy
 })
 
 When('{word} tries to mark {string} as returned herself', async (name: string, title: string) => {
-  await as(name, () => setStatus(title, 'Returned'))
+  await as(name, () => markReturnedByOwner(title))
 })
 
 When('the feed is filtered from {string} to {string}', async (from: string, to: string) => {

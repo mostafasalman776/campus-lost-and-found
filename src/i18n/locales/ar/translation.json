@@ -312,10 +312,6 @@
     "forbidden": "ليس لديك صلاحية للقيام بذلك.",
     "duplicate": "هذا موجود بالفعل.",
     "rateLimited": "محاولات كثيرة. يرجى الانتظار قليلًا ثم المحاولة.",
-    "notConfigured": {
-      "title": "لم يتم إعداد Supabase",
-      "body": "أضف VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY إلى ملف .env ثم أعد تشغيل الخادم. راجع README.md لخطوات الإعداد."
-    },
     "validation": {
       "required": "هذا الحقل مطلوب",
       "email": "أدخل بريدًا إلكترونيًا صالحًا",

@@ -32,7 +32,7 @@ export function useFoundItems(userId: string) {
     setLoading(true)
     setError(null)
     try {
-      const result = await foundItemsService.list(query, userId)
+      const result = await foundItemsService.list(query)
       setItems(result.items)
       setTotal(result.total)
     } catch (cause) {
@@ -60,7 +60,7 @@ export function useFoundItems(userId: string) {
     setLoadingMore(true)
     try {
       const nextPage = filters.page + 1
-      const result = await foundItemsService.list({ ...filters, search, page: nextPage }, userId)
+      const result = await foundItemsService.list({ ...filters, search, page: nextPage })
       setItems((current) => [...current, ...result.items])
       setFilters((current) => ({ ...current, page: nextPage }))
     } catch (cause) {
@@ -68,7 +68,7 @@ export function useFoundItems(userId: string) {
     } finally {
       setLoadingMore(false)
     }
-  }, [filters, items.length, loading, loadingMore, search, total, userId])
+  }, [filters, items.length, loading, loadingMore, search, total])
 
   return {
     items,

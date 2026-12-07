@@ -49,7 +49,7 @@ export default function HomePage() {
   const loadClaims = useCallback(async () => {
     if (!userId) return
     try {
-      setMyClaims(await claimsService.mine(userId))
+      setMyClaims(await claimsService.mine())
     } catch (error) {
       notifyError(toast, error)
     }
@@ -214,7 +214,6 @@ export default function HomePage() {
         onClose={() => setFormOpen(false)}
         defaultKind={feed.filters.kind}
         onSaved={(kind) => (kind === feed.filters.kind ? void feed.refresh() : feed.updateFilter('kind', kind))}
-        userId={user?.id ?? ''}
         item={editingItem}
       />
 

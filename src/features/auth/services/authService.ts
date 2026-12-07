@@ -1,52 +1,43 @@
-import { supabase } from '@/lib/supabase/client'
-import { AppError, mapBackendError } from '@/services/errors'
+import { api } from '@/lib/api/client'
 
-const redirectTo = () => `${window.location.origin}/auth/callback`
+export type SessionUser = { id: string; email: string }
 
 export const authService = {
+  async getSession() {
+    return (await api<{ user: SessionUser | null }>('GET', '/api/auth/session')).user
+  },
+
   async signIn(email: string, password: string) {
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-    if (error) throw mapBackendError(error)
+    return (await api<{ user: SessionUser }>('POST', '/api/auth/login', { email: email.trim(), password })).user
   },
 
   async signUp(fullName: string, email: string, password: string) {
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: { full_name: fullName.trim() },
-        emailRedirectTo: redirectTo(),
-      },
-    })
-    if (error) throw mapBackendError(error)
-    if (!data.user) throw new AppError('errors.unexpected')
-    return data.user
+    await api('POST', '/api/auth/register', { fullName: fullName.trim(), email: email.trim(), password })
+  },
+
+  /** The link from the confirmation e-mail; it also signs the student in. */
+  async confirmEmail(token: string) {
+    await api('POST', '/api/auth/confirm', { token })
   },
 
   async signOut() {
-    const { error } = await supabase.auth.signOut()
-    if (error) throw mapBackendError(error)
+    await api('POST', '/api/auth/logout')
   },
 
   async sendPasswordReset(email: string) {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/reset-password`,
-    })
-    if (error) throw mapBackendError(error)
+    await api('POST', '/api/auth/forgot', { email: email.trim() })
   },
 
+  async checkResetToken(token: string) {
+    return (await api<{ valid: boolean }>('POST', '/api/auth/reset/check', { token })).valid
+  },
+
+  async resetPassword(token: string, password: string) {
+    await api('POST', '/api/auth/reset', { token, password })
+  },
+
+  /** Change the password while signed in. */
   async updatePassword(password: string) {
-    const { error } = await supabase.auth.updateUser({ password })
-    if (error) throw mapBackendError(error)
-  },
-
-  async exchangeCodeForSession(code: string) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-    if (error) throw mapBackendError(error)
-  },
-
-  async getAccessToken() {
-    const { data } = await supabase.auth.getSession()
-    return data.session?.access_token ?? null
+    await api('POST', '/api/auth/password', { password })
   },
 }

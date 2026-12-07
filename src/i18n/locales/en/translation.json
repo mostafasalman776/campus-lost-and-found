@@ -304,10 +304,6 @@
     "forbidden": "You don't have permission to do that.",
     "duplicate": "This already exists.",
     "rateLimited": "Too many attempts. Please wait a moment and try again.",
-    "notConfigured": {
-      "title": "Supabase is not configured",
-      "body": "Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file, then restart the dev server. See README.md for full setup steps."
-    },
     "validation": {
       "required": "This field is required",
       "email": "Enter a valid email address",

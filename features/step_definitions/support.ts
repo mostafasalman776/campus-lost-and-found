@@ -1,21 +1,30 @@
 /**
- * The steps run the app's own feed query and claim rules against the demo
- * backend (src/lib/supabase/demo.ts). They do not exercise the real database.
+ * The steps run the app's own feed query, API client and claim rules against the
+ * demo backend (src/lib/api/demo.ts). The real database is covered separately by
+ * tests/integration.
  */
 import { Before } from '@cucumber/cucumber'
-import { createClient } from '@supabase/supabase-js'
-import { applyFeedFilters } from '../../src/features/found-items/services/feedQuery.ts'
-import { demoFetch, demoSession, tables } from '../../src/lib/supabase/demo.ts'
-import type { Database, FoundItemInsert, FoundItemRow } from '../../src/lib/supabase/types.ts'
+import { feedParams } from '../../src/features/found-items/services/feedQuery.ts'
+import { demoFetch, demoSession, tables } from '../../src/lib/api/demo.ts'
+import { ApiError, createRequest } from '../../src/lib/api/request.ts'
+import type { ClaimRow, FoundItemInsert, FoundItemRow } from '../../src/lib/api/types.ts'
 import en from '../../src/i18n/locales/en/translation.json' with { type: 'json' }
 import type { FoundItemsFilter } from '../../src/types/models.ts'
 
 export { en }
 
-export const client = createClient<Database>('https://demo.invalid', 'demo-key', {
-  global: { fetch: demoFetch },
-  auth: { persistSession: false, autoRefreshToken: false },
-})
+export const request = createRequest(demoFetch)
+
+/** Runs a call and keeps the rule code it was refused with, if any. */
+export async function attempt(call: () => Promise<unknown>) {
+  state.error = ''
+  try {
+    await call()
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error
+    state.error = error.message
+  }
+}
 
 /** What the current scenario is about. */
 export const state = {
@@ -56,10 +65,8 @@ export async function as<T>(name: string, action: () => PromiseLike<T>): Promise
 }
 
 export async function post(fields: Partial<FoundItemInsert>) {
-  const { data, error } = await client
-    .from('found_items')
-    .insert({
-      user_id: demoSession.userId,
+  await attempt(async () => {
+    const row = await request<FoundItemRow>('POST', '/api/items', {
       title: 'Item',
       description: 'Posted by a test scenario',
       category: 'Other',
@@ -71,44 +78,32 @@ export async function post(fields: Partial<FoundItemInsert>) {
       verification_answer: 'Panda',
       ...fields,
     })
-    .select('*')
-    .single<FoundItemRow>()
-  state.error = error?.message ?? ''
-  if (data) state.itemId = data.id
+    state.itemId = row.id
+  })
 }
 
 export async function feed(filters: Partial<FoundItemsFilter> = {}) {
   const base: FoundItemsFilter = { search: '', category: '', location: '', sort: 'newest', mineOnly: false, kind: 'found', from: '', to: '', page: 1 }
-  const { data, error } = await applyFeedFilters(client.from('found_items').select('*'), { ...base, ...filters }, demoSession.userId)
-  if (error) throw new Error(error.message)
-  return (data ?? []) as FoundItemRow[]
+  return (await request<{ items: FoundItemRow[] }>('GET', `/api/items?${feedParams({ ...base, ...filters })}`)).items
 }
 
 export function itemByTitle(title: string) {
   return tables.found_items.find((i) => i.title === title) as FoundItemRow | undefined
 }
 
-export async function claim(itemId: string, answer: string) {
-  const { error } = await client.rpc('submit_claim', { p_item_id: itemId, p_answer: answer })
-  state.error = error?.message ?? ''
-}
+export const claim = (itemId: string, answer: string) => attempt(() => request('POST', '/api/claims', { itemId, answer }))
 
 /** The signed-in user's claim on an item, as the app would read it. */
 export async function myClaim(itemId: string) {
-  const { data } = await client.from('claims').select('*').eq('item_id', itemId).eq('claimant_id', demoSession.userId)
-  return data?.[0]
+  return (await request<ClaimRow[]>('GET', '/api/claims/mine')).find((row) => row.item_id === itemId)
 }
 
 export async function approve(itemId: string, claimant: string) {
   const row = tables.claims.find((c) => c.item_id === itemId && c.claimant_id === claimant)!
-  const { error } = await client.rpc('review_claim', { p_claim_id: row.id, p_approve: true })
-  state.error = error?.message ?? ''
+  await attempt(() => request('POST', `/api/claims/${row.id}/review`, { approve: true }))
 }
 
-export async function markReturned(itemId: string) {
-  const { error } = await client.rpc('mark_item_returned', { p_item_id: itemId })
-  state.error = error?.message ?? ''
-}
+export const markReturned = (itemId: string) => attempt(() => request('POST', `/api/items/${itemId}/return`))
 
 /** A posted item whose claim by `claimant` is already approved. */
 export async function postWithApprovedClaim(title: string, claimant: string) {

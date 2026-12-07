@@ -4,7 +4,9 @@ import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'VITE_')
+  // Only VITE_ variables reach the browser; PORT is read here for the dev proxy.
+  const env = loadEnv(mode, process.cwd(), ['VITE_', 'PORT'])
+  const api = `http://127.0.0.1:${env.PORT || 3001}`
 
   return {
     // Optional sub-path deployment, e.g. VITE_BASE_PATH=/campus/
@@ -14,6 +16,9 @@ export default defineConfig(({ mode }) => {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
+    },
+    server: {
+      proxy: { '/api': api, '/uploads': api },
     },
     build: {
       sourcemap: false,

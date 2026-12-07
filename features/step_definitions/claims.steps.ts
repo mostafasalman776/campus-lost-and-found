@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { DataTable, Given, Then, When } from '@cucumber/cucumber'
-import { tables } from '../../src/lib/supabase/demo.ts'
+import { tables } from '../../src/lib/api/demo.ts'
 import {
-  addUser, approve, as, claim, client, en, feed, itemByTitle, markReturned, myClaim, post,
-  postWithApprovedClaim, signIn, state,
+  addUser, approve, as, claim, en, feed, itemByTitle, markReturned, myClaim, post,
+  postWithApprovedClaim, request, signIn, state,
 } from './support.ts'
+import type { ClaimRow } from '../../src/lib/api/types.ts'
 
 const errorMessage = () => en.claims.errors[state.error as keyof typeof en.claims.errors]
 const currentItem = () => tables.found_items.find((i) => i.id === state.itemId)!
@@ -80,7 +81,7 @@ Then('the item shows the verification question', () => {
 })
 Then('the item does not show the secret answer', async () => {
   assert.ok(!JSON.stringify(state.results).includes(state.answer))
-  const { data } = await as('Another student', () => client.from('item_answers').select('*').eq('item_id', state.itemId))
+  const data = await as('Another student', () => request('GET', `/api/item-answers?ids=${state.itemId}`))
   assert.deepEqual(data, [])
 })
 
@@ -110,8 +111,8 @@ When('I try to claim {string}', async (title: string) => {
 
 Then('my claim is submitted for Student Affairs approval', async () => {
   assert.equal(state.error, '')
-  const { data } = await as('Admin', () => client.from('claims').select('*').eq('status', 'Pending'))
-  assert.equal(data?.length, 1)
+  const data = await as('Admin', () => request<ClaimRow[]>('GET', '/api/claims'))
+  assert.equal(data.filter((c) => c.status === 'Pending').length, 1)
 })
 Then(/^the claim (?:status is|status changes to|is created with the status) "([^"]*)"$/, (status: string) => {
   assert.equal(state.error, '')
@@ -136,8 +137,8 @@ Then('I see a message that this item has already been claimed', () => {
 // Review and return
 
 When('{word} opens the list of pending claims', async (name: string) => {
-  const { data } = await as(name, () => client.from('claims').select('*').eq('status', 'Pending'))
-  assert.ok(data?.length)
+  const data = await as(name, () => request<ClaimRow[]>('GET', '/api/claims'))
+  assert.ok(data.some((c) => c.status === 'Pending'))
 })
 When("{word} approves {word}'s claim on {string}", async (admin: string, claimant: string, title: string) => {
   await as(admin, () => approve(itemByTitle(title)!.id, claimant))

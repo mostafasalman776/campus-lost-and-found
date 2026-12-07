@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import i18n, { applyDocumentLanguage, getStoredLanguage, persistLanguage } from '@/i18n/config'
-import { supabase } from '@/lib/supabase/client'
 import { profileService } from '@/features/settings/services/profileService'
 import type { Language } from '@/types/models'
 
@@ -21,14 +20,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLanguageState(next)
 
     if (persistToProfile) {
-      const { data } = await supabase.auth.getUser()
-      if (data.user) {
-        try {
-          await profileService.updateLanguage(data.user.id, next)
-        } catch {
-          // The local preference is already applied; a network failure should
-          // not interrupt the user's session.
-        }
+      try {
+        await profileService.updateLanguage(next)
+      } catch {
+        // The local preference is already applied; being signed out or offline
+        // should not interrupt the user.
       }
     }
   }, [])
