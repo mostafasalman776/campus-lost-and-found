@@ -1,14 +1,17 @@
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { House, MessageCircleMore, Settings2 } from 'lucide-react'
+import { ClipboardCheck, House, MessageCircleMore, Settings2 } from 'lucide-react'
+import { useAuth } from '@/contexts/AuthContext'
 import { ROUTES } from '@/routes/paths'
 import { cn } from '@/utils/cn'
 
 export function BottomNav({ unreadCount }: { unreadCount: number }) {
   const { t } = useTranslation()
+  const { profile } = useAuth()
   const items = [
     { to: ROUTES.home, label: t('nav.home'), icon: House, end: true },
     { to: ROUTES.chat, label: t('nav.chat'), icon: MessageCircleMore, end: false },
+    ...(profile?.isAdmin ? [{ to: ROUTES.claims, label: t('nav.claims'), icon: ClipboardCheck, end: false }] : []),
     { to: ROUTES.settings, label: t('nav.settings'), icon: Settings2, end: false },
   ]
 

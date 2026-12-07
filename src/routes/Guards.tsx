@@ -15,6 +15,12 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
+/** Hides admin pages. The data itself is protected by row level security. */
+export function AdminRoute({ children }: { children: ReactNode }) {
+  const { profile } = useAuth()
+  return profile?.isAdmin ? <>{children}</> : <Navigate to={ROUTES.home} replace />
+}
+
 export function PublicOnlyRoute({ children }: { children: ReactNode }) {
   const { session, loading, passwordRecovery } = useAuth()
   const location = useLocation()

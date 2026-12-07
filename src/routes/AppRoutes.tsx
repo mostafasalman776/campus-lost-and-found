@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { PageLoader } from '@/components/ui/Feedback'
 import AppLayout from '@/layouts/AppLayout'
 import { AuthLayout } from '@/features/auth/components/AuthLayout'
-import { ProtectedRoute, PublicOnlyRoute } from './Guards'
+import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from './Guards'
 import { ROUTES } from './paths'
 
 const HomePage = lazy(() => import('@/features/home/pages/HomePage'))
 const ChatPage = lazy(() => import('@/features/chat/pages/ChatPage'))
 const SettingsPage = lazy(() => import('@/features/settings/pages/SettingsPage'))
+const ClaimsPage = lazy(() => import('@/features/claims/ClaimsPage'))
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage'))
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'))
@@ -29,6 +30,7 @@ export function AppRoutes() {
           <Route path={ROUTES.chat} element={<ChatPage />} />
           <Route path={`${ROUTES.chat}/:conversationId`} element={<ChatPage />} />
           <Route path={ROUTES.settings} element={<SettingsPage />} />
+          <Route path={ROUTES.claims} element={<AdminRoute><ClaimsPage /></AdminRoute>} />
         </Route>
 
         <Route element={<PublicOnlyRoute><AuthLayout /></PublicOnlyRoute>}>
