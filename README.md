@@ -138,3 +138,7 @@ See [DEPLOY.md](DEPLOY.md).
 ---
 
 MIT licensed. Built for a university campus community.
+
+## Credits
+Abdullah Waleed built the first version of the app (React front end on Supabase).
+
