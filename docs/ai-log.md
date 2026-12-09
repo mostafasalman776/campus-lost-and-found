@@ -13,6 +13,7 @@ We used Claude (Claude Code and claude.ai). AI wrote a large part of the code an
 | 7 Dec | Deployment scripts and server setup | Health check, login page, a test e-mail, registration on the live site | Coverage numbers measure the server and the web app logic, not the React screens |
 | 7 Dec | One small unit test and a study sheet for each member (SCRUM-5, 17, 21, 22) | All 8 tests, type check and lint passed before handing them out | The tests were drafted by AI. Each member uploads and must be able to explain their own |
 | 7 Dec | Writing Given-When-Then acceptance criteria on the 19 Jira stories, aligned with what the app does | Compared with the code, then read back from Jira | Written after the features were built. SCRUM-15 and SCRUM-19 promised things the app does not do and were reworded |
+| 9 Dec | Study notes with likely discussion questions, and turning on automatic deployment from GitHub Actions | A manual workflow run passed CI, deploy and health check | Members must check every answer against what they actually did. The deploy key is limited to the one deploy command |
 
 ## What we learned
 
