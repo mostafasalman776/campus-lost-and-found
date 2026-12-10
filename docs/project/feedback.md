@@ -17,4 +17,4 @@ Three students from outside the team got the link to https://lost.elkyoubi.com a
 ## What we changed
 
 - The three students reported no confusing or missing part, so we changed no screen.
-- Email alert for a matching item (from Kevin's trial): not built in v1.0. The project brief lists it as stretch work.
+- Email alert for a matching item (from Kevin's trial): added to the backlog as SCRUM-28, not built in v1.0. The project brief lists it as stretch work.
