@@ -35,3 +35,8 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
       - run: npm run build
+      # Builds the images and runs the whole app in containers.
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: curl --fail --silent http://localhost:8080/ > /dev/null && curl --fail --silent http://localhost:8080/api/health
+      - if: failure()
+        run: docker compose logs --tail 50

@@ -1,0 +1,51 @@
+# Local run with Docker: docker compose up --build, then open http://localhost:8080
+# The passwords are throwaway local values; the database is not published outside Docker.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: campus_lost_found
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1 skips the temporary server that runs during first-time setup.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      DATABASE_ADMIN_URL: postgres://postgres:postgres@db:5432/campus_lost_found
+      DATABASE_URL: postgres://clf_app:local-dev-only@db:5432/campus_lost_found
+      APP_URL: http://localhost:8080
+      HOST: 0.0.0.0
+      PORT: 3001
+      UPLOAD_DIR: uploads
+      TRUST_PROXY: "true"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/api/health"]
+      interval: 3s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db:
+  uploads:

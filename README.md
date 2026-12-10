@@ -80,6 +80,14 @@ The integration tests start their own temporary PostgreSQL, or use `TEST_DATABAS
 
 ---
 
+### With Docker
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8080. This runs PostgreSQL, the API and the web app in containers. E-mail links are printed in `docker compose logs api`. The live server does not use Docker (see Deployment).
+
 ## 3. Architecture
 
 ```
