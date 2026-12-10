@@ -20,3 +20,7 @@ Draft written on 7 December from the repository history. The team confirms or ch
 | Every member delivers at least one story with its test | All | Every sprint |
 | No merge without a review from another member | SM | From now on |
 | Keep the Jira board updated the same day work moves | All | From now on |
+
+## User feedback
+
+Three students tried the app and found the steps easy (see feedback.md). The one new idea, an email alert for a matching item, is not built yet. All three study engineering, so the next round should include other faculties and Student Affairs.
